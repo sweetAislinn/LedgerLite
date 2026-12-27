@@ -4,7 +4,6 @@ import pandas as pd
 
 from pathlib import Path
 import os
-
 import time
 
 start = time.perf_counter()
@@ -22,6 +21,8 @@ from utils import format2col, get_day, get_month, get_year
 
 class MonthRecord:
     def __init__(self, path: str, sheet_name=''):
+            self.name = Path(path).stem
+
             if sheet_name == '':
                 df = pd.read_excel(path)
             else:
@@ -34,21 +35,18 @@ class MonthRecord:
                     record_key['cost']: 'cost', 
                 })
                 # print(df.columns)
-            except:
-                pass
+            except Exception as e:
+                print(f"Error {self.name} {e}")
 
-            df['month'] = df['timestamp'].apply(get_month)
-            df['day'] = df['timestamp'].apply(get_day)
-            df['year'] = df['timestamp'].apply(get_year)
-
-            self.df_month = df.dropna(subset=['timestamp'])
-            self.sum = self.df_month['cost'].sum()
-    
-            # path_obj = Path(path)
-    
-            # self.name = path_obj.stem
-            # _month = self.name[-2:]
-            # self.totalDays = monthDays[_month]
+            try:
+                df['month'] = df['timestamp'].apply(get_month)
+                df['day'] = df['timestamp'].apply(get_day)
+                df['year'] = df['timestamp'].apply(get_year)
+                self.df_month = df.dropna(subset=['timestamp'])
+                self.sum = self.df_month['cost'].sum()
+            except Exception as e:
+                print(f"Error {self.name} {e}")
+                
             pass
 
 class month:
