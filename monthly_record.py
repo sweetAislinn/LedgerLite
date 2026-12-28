@@ -27,7 +27,8 @@ class MonthRecord:
                 df = pd.read_excel(path)
             else:
                 df = pd.read_excel(path, sheet_name=sheet_name)
-    
+            
+
             try:
                 df = df.rename(columns={
                     record_key['timestamp']: 'timestamp', 
@@ -46,7 +47,7 @@ class MonthRecord:
                 self.sum = self.df_month['cost'].sum()
             except Exception as e:
                 print(f"Error {self.name} {e}")
-                
+            self.df = df
             pass
 
 class month:
