@@ -33,6 +33,14 @@ record_key: dict = {
     'year': '',
     'detail': '',
 }
+# Gross Income	Total	Net Income	Deposit Rate
+
+income_key = {
+    'gross_income': 'Gross Income',   # required
+    'net_worth': 'Total',     # required
+    'net_income': 'Net Income',             # required
+    'savings_rate': 'Deposit Rate', 
+}
 
 noDailyCosts = ['耐用', '长途', '饮食', '工作', '旅行', '其他', 'Major']
 monthDays = {
