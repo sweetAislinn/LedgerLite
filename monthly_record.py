@@ -28,8 +28,9 @@ class MonthRecord:
             else:
                 df = pd.read_excel(path, sheet_name=sheet_name)
             
-
+            df = df.loc[:, ~df.columns.astype(str).str.startswith("Unnamed:")]
             try:
+                # Rename the column names to standard names
                 df = df.rename(columns={
                     record_key['timestamp']: 'timestamp', 
                     record_key['category']: 'category', 
@@ -43,8 +44,10 @@ class MonthRecord:
                 df['month'] = df['timestamp'].apply(get_month)
                 df['day'] = df['timestamp'].apply(get_day)
                 df['year'] = df['timestamp'].apply(get_year)
-                self.df_month = df.dropna(subset=['timestamp'])
-                self.sum = self.df_month['cost'].sum()
+                df = df.dropna(subset=['timestamp'])
+                self.sum = df['cost'].sum()
+
+                df["timestamp"] = df["timestamp"].astype(int)
             except Exception as e:
                 print(f"Error {self.name} {e}")
             self.df = df
@@ -113,8 +116,9 @@ if __name__ == '__main__':
     # month_record.getReport()
 
     m = MonthRecord(path)
-    print(m.df_month.columns, m.sum)
-    print(len(m.df_month))
+    print(m.df.columns, m.sum)
+    print(len(m.df))
+    print(m.df.head())
 
     # for row in m.df_month.iterrows():
     #     print(row)

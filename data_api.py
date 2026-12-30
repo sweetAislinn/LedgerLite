@@ -6,6 +6,7 @@ Gather date from local files
 
 from pathlib import Path
 import pandas as pd
+from tqdm import tqdm
 
 from monthly_record import MonthRecord
 
@@ -61,16 +62,54 @@ def gather_files(folder: str, file_type: list[str], flg_recursive=True) -> list[
         and path.suffix.lower() in extensions
     ]
 
-def get_excel_data(folder: str):
+def df_save_local(df: pd.DataFrame, file_name: str) -> None:
+    # df.to_parquet(file_name)
+    df.to_feather(file_name)
+    return
 
+def df_load_local(file_name: str) -> pd.DataFrame:
+    return pd.read_feather(file_name)
+
+def get_excel_data(folder: str) -> list[pd.DataFrame]:
+    '''
+        Gather data from a folder and save the df locally
+        Args:
+            path: the folder
+    '''
+    ret = []
     ls_excel = gather_files(folder, ['xlsx'])
-    for excel in ls_excel:
-        try:
-            _m = MonthRecord(excel)
-            print(_m.name, _m.sum)
-        except:
-            pass
-    pass
+    for excel in tqdm(ls_excel):
+        if excel.stem.isdigit():
+            try:
+                _m = MonthRecord(excel)
+                # print(_m.name, _m.sum)
+                ret.append(_m.df)
+            except:
+                pass
+    return ret
+
+def gather_data(folder: str, file_name: str) -> None:
+    '''
+    Gather data from a folder and save the df locally
+    Args:
+        path: the folder
+    '''
+    ls = get_excel_data(folder)
+    df = pd.concat(ls, axis=0, ignore_index=True)
+    try:
+        df["dayOfWeek"] = df["dayOfWeek"].astype(str)
+        df["month"] = df["month"].astype(str)
+        df["day"] = df["day"].astype(str)
+        df["year"] = df["year"].astype(str)
+        df["timestamp"] = df["timestamp"].astype(str)
+    except Exception as e:
+        print(f"gather_data Erorr: {e}")
+
+    # bad = df[pd.to_numeric(df["dayOfWeek"], errors="coerce").isna()]
+    # print(bad)
+
+    df_save_local(df=df, file_name=file_name)
+    return
 
 # --------- Pandas DataFrame ---------
 def df_groupsum(df: pd.DataFrame, group_names: dict[str, list], col_to_sum: str) -> int | float:
@@ -193,7 +232,11 @@ if __name__ == '__main__':
 
     # get_excel_data(path)
 
-    demo()
+    # demo()
+
+    gather_data(path, r"./arch/data.feather")
+    df = df_load_local(r"./arch/data.feather")
+    print(df.head())
 
 
 
